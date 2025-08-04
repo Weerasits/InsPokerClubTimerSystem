@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15s Countdown Reset</title>
+  <style>
+    :root {
+      --primary: #2e2e4d;
+      --accent: #00ffc3;
+      --text: #ffffff;
+      --bar-bg: #444;
+      --bar-fill: #00ffc3;
+      --alert-red: rgb(84, 29, 25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      width: 100vw;
+      background: var(--primary);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      text-align: center;
+      padding: 1rem;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background 0.5s ease;
+    }
+
+    body.alert {
+      animation: fadeFlashBackground 1s ease-in-out infinite;
+    }
+
+    @keyframes fadeFlashBackground {
+      0% { background-color: var(--primary); }
+      50% { background-color: var(--alert-red); }
+      100% { background-color: var(--primary); }
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 2rem;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    #timer {
+      font-size: 10rem;
+      padding: 2rem 4rem;
+      border-radius: 1rem;
+      background: #3c3c5c;
+      border: 4px solid var(--accent);
+      box-shadow: 0 0 20px var(--accent);
+      transition: transform 0.2s ease, background 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #timer.animate {
+      animation: pulse 0.3s ease;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 8px;
+      width: 100%;
+      background-color: var(--bar-bg);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bar-fill);
+      transform-origin: left;
+      transform: scaleX(1);
+      transition: transform 1s linear;
+    }
+  </style>
+</head>
+<body>
+  <h1>Ins Poker Club Timer System</h1>
+  <div id="timer">
+    15
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <script>
+    const timerDisplay = document.getElementById('timer');
+    const progressFill = document.getElementById('progressFill');
+    const body = document.body;
+    let countdown;
+    let remaining = 15;
+
+    function updateProgress() {
+      const progress = remaining / 15;
+      progressFill.style.transform = `scaleX(${progress})`;
+    }
+
+    function startCountdown() {
+      clearInterval(countdown);
+      remaining = 15;
+      timerDisplay.childNodes[0].nodeValue = remaining;
+      updateProgress();
+
+      // Reset any alert effect
+      body.classList.remove('alert');
+
+      // Trigger animation
+      timerDisplay.classList.remove('animate');
+      void timerDisplay.offsetWidth;
+      timerDisplay.classList.add('animate');
+
+      countdown = setInterval(() => {
+        remaining--;
+        if (remaining >= 0) {
+          timerDisplay.childNodes[0].nodeValue = remaining;
+          updateProgress();
+          if (remaining <= 5) {
+            body.classList.add('alert');
+          }
+        }
+        if (remaining <= 0) {
+          clearInterval(countdown);
+        }
+      }, 1000);
+    }
+
+    startCountdown();
+
+    document.body.addEventListener('click', startCountdown);
+    document.body.addEventListener('touchstart', startCountdown);
+  </script>
+</body>
+</html>
