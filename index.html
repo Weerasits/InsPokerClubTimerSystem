@@ -35,6 +35,7 @@
       user-select: none;
       touch-action: manipulation;
       transition: background 0.5s ease;
+      position: relative;
     }
 
     body.alert {
@@ -49,7 +50,7 @@
 
     h1 {
       font-size: 2.5rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1rem;
       color: var(--accent);
       letter-spacing: 1px;
     }
@@ -95,9 +96,58 @@
       transform: scaleX(1);
       transition: transform 1s linear;
     }
+
+    #settingsBtn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: black;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      cursor: pointer;
+      z-index: 1000;
+    }
+
+    #popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #2e2e4d;
+      border: 2px solid var(--accent);
+      border-radius: 1rem;
+      padding: 2rem;
+      z-index: 999;
+    }
+
+    #popup input {
+      font-size: 1rem;
+      width: 80px;
+      padding: 0.4rem;
+      margin-left: 0.5rem;
+      border-radius: 0.4rem;
+      border: none;
+      text-align: center;
+    }
+
+    #popup button {
+      margin-top: 1rem;
+      padding: 0.4rem 1rem;
+      font-size: 1rem;
+      background: var(--accent);
+      color: black;
+      border: none;
+      border-radius: 0.4rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
+  <button id="settingsBtn">⚙️ Set Time</button>
   <h1>Ins Poker Club Timer System</h1>
   <div id="timer">
     15
@@ -106,28 +156,36 @@
     </div>
   </div>
 
+  <div id="popup">
+    Set Timer Duration: <input type="number" id="popupInput" min="1" value="15"> sec<br>
+    <button onclick="applySettings()">Apply</button>
+  </div>
+
   <script>
     const timerDisplay = document.getElementById('timer');
     const progressFill = document.getElementById('progressFill');
+    const popupInput = document.getElementById('popupInput');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const popup = document.getElementById('popup');
     const body = document.body;
+
     let countdown;
-    let remaining = 15;
+    let remaining = parseInt(popupInput.value);
+    let duration = parseInt(popupInput.value);
 
     function updateProgress() {
-      const progress = remaining / 15;
+      const progress = remaining / duration;
       progressFill.style.transform = `scaleX(${progress})`;
     }
 
     function startCountdown() {
       clearInterval(countdown);
-      remaining = 15;
+      duration = parseInt(popupInput.value);
+      remaining = duration;
       timerDisplay.childNodes[0].nodeValue = remaining;
       updateProgress();
 
-      // Reset any alert effect
       body.classList.remove('alert');
-
-      // Trigger animation
       timerDisplay.classList.remove('animate');
       void timerDisplay.offsetWidth;
       timerDisplay.classList.add('animate');
@@ -147,10 +205,24 @@
       }, 1000);
     }
 
-    startCountdown();
+    function applySettings() {
+      popup.style.display = 'none';
+      startCountdown();
+    }
 
-    document.body.addEventListener('click', startCountdown);
-    document.body.addEventListener('touchstart', startCountdown);
+    settingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      popup.style.display = 'block';
+    });
+
+    document.body.addEventListener('click', (e) => {
+      if (!popup.contains(e.target) && e.target !== settingsBtn) {
+        popup.style.display = 'none';
+        startCountdown();
+      }
+    });
+
+    startCountdown();
   </script>
 </body>
 </html>
